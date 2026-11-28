@@ -19,6 +19,17 @@
     "92":"巴基斯坦","880":"孟加拉国","81":"日本","60":"马来西亚","84":"越南","61":"澳大利亚",
     "64":"新西兰","7":"俄罗斯","1":"美国"
   };
+  const countryDialCodeByName = {
+    "中国":"+86","香港":"+852","澳门":"+853","台湾":"+886","俄罗斯":"+7","哈萨克斯坦":"+7",
+    "乌克兰":"+380","白俄罗斯":"+375","乌兹别克斯坦":"+998","吉尔吉斯斯坦":"+996","吉尔吉克斯坦":"+996",
+    "塔吉克斯坦":"+992","格鲁吉亚":"+995","阿塞拜疆":"+994","阿富汗":"+93","蒙古":"+976","伊朗":"+98",
+    "伊拉克":"+964","土耳其":"+90","科威特":"+965","沙特阿拉伯":"+966","阿联酋":"+971","阿拉伯联合酋长国":"+971",
+    "印度尼西亚":"+62","新加坡":"+65","泰国":"+66","菲律宾":"+63","韩国":"+82","乌干达":"+256","尼日利亚":"+234",
+    "科特迪瓦":"+225","象牙海岸":"+225","贝宁":"+229","巴西":"+55","多米尼加共和国":"+1","德国":"+49","法国":"+33",
+    "波兰":"+48","美国":"+1","加拿大":"+1","墨西哥":"+52","英国":"+44","意大利":"+39","西班牙":"+34","南非":"+27",
+    "埃及":"+20","摩洛哥":"+212","阿尔及利亚":"+213","肯尼亚":"+254","印度":"+91","巴基斯坦":"+92","孟加拉国":"+880",
+    "日本":"+81","马来西亚":"+60","越南":"+84","澳大利亚":"+61","新西兰":"+64"
+  };
   const canadianAreaCodes = new Set("204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 387 403 416 418 428 431 437 438 450 468 474 506 514 519 548 579 581 584 587 604 613 639 647 672 683 705 709 742 753 778 780 782 807 819 825 867 873 879 902 905".split(" "));
   function detectPhoneCountry(raw) {
     let digits=String(raw||"").replace(/\D/g,"");
@@ -101,7 +112,7 @@
     for(const c of all){const day=typeof c.last_contacted==="string"?c.last_contacted.slice(0,10):"";if(day===today&&daily.has(today))daily.get(today).contacts.add(c.id)}
     const history=[...daily.values()].map(x=>({date:x.date,new_customers:x.new_customers,social_customers:x.social.size,contact_customers:x.contacts.size})).reverse(),todayRow=history[0]||{new_customers:0,social_customers:0,contact_customers:0};
     const count=key=>Object.entries(rows.reduce((a,c)=>(a[c[key]||"待核实"]=(a[c[key]||"待核实"]||0)+1,a),{})).map(([name,value])=>({name,value}));
-    return {total_customers:rows.length,today_new_customers:todayRow.new_customers,today_social_customers:todayRow.social_customers,today_contacts:todayRow.contact_customers,daily_activity:history,by_country:count("country").map(x=>({...x,country_code:""})),by_status:count("status")};
+    return {total_customers:rows.length,today_new_customers:todayRow.new_customers,today_social_customers:todayRow.social_customers,today_contacts:todayRow.contact_customers,daily_activity:history,by_country:count("country").map(x=>({...x,country_code:countryDialCodeByName[x.name]||""})),by_status:count("status")};
   }
   function hasDemoSeed(db) { return Boolean(db.demo_seed || db.customers.some(c => String(c.notes || "").startsWith("虚构模板客户 "))); }
   function mobilePackage(db) {
