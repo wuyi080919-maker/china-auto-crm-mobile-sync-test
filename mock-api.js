@@ -8,6 +8,36 @@
     headers: { "Content-Type": "application/json", ...headers }
   }));
 
+  const phoneCountryByDialCode = {
+    "86":"中国","852":"香港","853":"澳门","886":"台湾","380":"乌克兰","375":"白俄罗斯",
+    "998":"乌兹别克斯坦","996":"吉尔吉斯斯坦","992":"塔吉克斯坦","995":"格鲁吉亚","994":"阿塞拜疆",
+    "93":"阿富汗","976":"蒙古","98":"伊朗","964":"伊拉克","90":"土耳其","965":"科威特",
+    "966":"沙特阿拉伯","971":"阿联酋","62":"印度尼西亚","65":"新加坡","66":"泰国","63":"菲律宾",
+    "82":"韩国","256":"乌干达","234":"尼日利亚","225":"科特迪瓦","229":"贝宁","55":"巴西",
+    "49":"德国","33":"法国","48":"波兰","52":"墨西哥","44":"英国","39":"意大利","34":"西班牙",
+    "27":"南非","20":"埃及","212":"摩洛哥","213":"阿尔及利亚","254":"肯尼亚","91":"印度",
+    "92":"巴基斯坦","880":"孟加拉国","81":"日本","60":"马来西亚","84":"越南","61":"澳大利亚",
+    "64":"新西兰","7":"俄罗斯","1":"美国"
+  };
+  const canadianAreaCodes = new Set("204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 387 403 416 418 428 431 437 438 450 468 474 506 514 519 548 579 581 584 587 604 613 639 647 672 683 705 709 742 753 778 780 782 807 819 825 867 873 879 902 905".split(" "));
+  function detectPhoneCountry(raw) {
+    let digits=String(raw||"").replace(/\D/g,"");
+    if(digits.startsWith("00"))digits=digits.slice(2);
+    if(digits.startsWith("07"))return {country:"哈萨克斯坦",country_code:"+7",phone_e164:""};
+    for(let size=3;size>=1;size--){
+      const code=digits.slice(0,size),country=phoneCountryByDialCode[code];
+      if(!country)continue;
+      if(code==="7")return {country:/^[67]/.test(digits.slice(1,2))?"哈萨克斯坦":"俄罗斯",country_code:"+7",phone_e164:""};
+      if(code==="1"){
+        const area=digits.slice(1,4);
+        const selected=area.startsWith("809")||area.startsWith("829")||area.startsWith("849")?"多米尼加共和国":canadianAreaCodes.has(area)?"加拿大":"美国";
+        return {country:selected,country_code:"+1",phone_e164:""};
+      }
+      return {country,country_code:`+${code}`,phone_e164:""};
+    }
+    return {country:"",country_code:"",phone_e164:""};
+  }
+
   const names = ["Alex Morgan","Maria Silva","Ahmed Hassan","Ivan Petrov","Daniel Kim","Sofia Rossi","Omar Faruk","Lucas Martin","Elena Popova","James Wilson","Nina Costa","Samir Khan","Mila Novak","David Lee","Anna Becker","Carlos Ruiz","Yusuf Demir","Emma Brown","Leo Santos","Maya Chen","Noah Smith","Sara Ali","Victor Ivanov","Lina Park","Adam Kowalski","Eva Garcia","Rami Saad","Julia Meyer","Mark Taylor","Zara Malik"];
   const places = [
     ["阿联酋","迪拜","+971501000"], ["沙特阿拉伯","利雅得","+966501100"], ["哈萨克斯坦","阿拉木图","+7701100"],
@@ -120,7 +150,7 @@
     if (path === "/login" && method === "POST") return json({ access_token: "demo-token", token_type: "bearer" });
     if (path === "/me") return json({ username: "demo", role: "模板演示" });
     if (path === "/health") return json({ ok: true, mode: "demo" });
-    if (path === "/phone-detect") return json({ country: "待核实", country_code: "", phone_e164: url.searchParams.get("phone") || "" });
+    if (path === "/phone-detect") return json(detectPhoneCountry(url.searchParams.get("phone")));
     if (path === "/dashboard") {
       const rows = active(db); return json(mobileDashboard(db,rows));
     }
